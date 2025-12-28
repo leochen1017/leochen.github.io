@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoLink Pro | 企業級永續與 E 化管理系統</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --sidebar-bg: #0b2521; --main-bg: #f0f2f5; --accent: #2dcc70; --primary-dark: #1b4332; }
+        body { font-family: 'Noto Sans TC', sans-serif; background: var(--main-bg); color: #2c3e50; }
+        
+        /* 側邊欄優化 */
+        .sidebar { height: 100vh; width: 280px; position: fixed; background: var(--sidebar-bg); color: white; padding-top: 30px; z-index: 1000; box-shadow: 4px 0 10px rgba(0,0,0,0.1); }
+        .sidebar .nav-link { color: rgba(255,255,255,0.6); padding: 15px 30px; cursor: pointer; transition: 0.3s; font-size: 1.05rem; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { color: white; background: linear-gradient(90deg, rgba(45, 204, 112, 0.2), transparent); border-left: 5px solid var(--accent); }
+        
+        .main-content { margin-left: 280px; padding: 40px; }
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: slideUp 0.4s ease-out; }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card { border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: 0.3s; margin-bottom: 20px; }
+        .kpi-title { font-size: 0.9rem; color: #7f8c8d; text-transform: uppercase; letter-spacing: 1px; }
+        .badge-scope { font-size: 0.75rem; padding: 5px 10px; border-radius: 50px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="px-4 mb-5 text-center">
+            <h3 class="fw-bold text-white"><i class="fas fa-microchip me-2"></i>EcoLink <span class="text-success">Pro</span></h3>
+            <span class="badge bg-outline-light border text-white-50">Enterprise ERP Solution</span>
+        </div>
+        <nav class="nav flex-column">
+            <div class="nav-link active" onclick="showSection('dashboard', this)"><i class="fas fa-th-large me-2"></i> 核心決策儀表板</div>
+            <div class="nav-link" onclick="showSection('inventory', this)"><i class="fas fa-microscope me-2"></i> 範疇溫室氣體盤查</div>
+            <div class="nav-link" onclick="showSection('assets', this)"><i class="fas fa-exchange-alt me-2"></i> 碳權資產與帳本</div>
+            <div class="nav-link" onclick="showSection('ai-engine', this)"><i class="fas fa-brain me-2"></i> AI 模擬與減碳路徑</div>
+            <div class="nav-link" onclick="showSection('settings', this)"><i class="fas fa-sliders-h me-2"></i> 合規性系統配置</div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        
+        <section id="dashboard" class="content-section active">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="fw-bold">ESG 核心決策中心</h2>
+                    <p class="text-muted">即時監控社區永續成效與數據資產</p>
+                </div>
+            </div>
+            
+            <div class="row g-4 mb-4">
+                <div class="col-md-3"><div class="card p-4 text-center">
+                    <div class="kpi-title mb-2">年度目標達成率</div>
+                    <h2 class="fw-bold text-success">78.4%</h2>
+                    <div class="progress mt-2" style="height: 6px;"><div class="progress-bar bg-success" style="width: 78%"></div></div>
+                </div></div>
+                <div class="col-md-3"><div class="card p-4 text-center">
+                    <div class="kpi-title mb-2">平均碳排強度</div>
+                    <h2 class="fw-bold text-primary">0.42 <small>tCO2e/戶</small></h2>
+                    <small class="text-danger"><i class="fas fa-arrow-down"></i> -12% vs LY</small>
+                </div></div>
+                <div class="col-md-3"><div class="card p-4 text-center">
+                    <div class="kpi-title mb-2">碳權資產總值</div>
+                    <h2 class="fw-bold text-warning">NT$ 1.2M</h2>
+                    <small class="text-muted">市場即時估值</small>
+                </div></div>
+                <div class="col-md-3"><div class="card p-4 text-center">
+                    <div class="kpi-title mb-2">AIoT 監控節點</div>
+                    <h2 class="fw-bold text-info">42 <small>Active</small></h2>
+                    <small class="text-muted">數據傳輸穩定</small>
+                </div></div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-7"><div class="card p-4"><h5>碳中和路徑：預期 vs 實際</h5><canvas id="dashboardChart"></canvas></div></div>
+                <div class="col-md-5"><div class="card p-4"><h5>碳排放源深度剖析 (Radar)</h5><canvas id="radarChart"></canvas></div></div>
+            </div>
+        </section>
+
+        <section id="inventory" class="content-section">
+            <h2 class="fw-bold mb-4">範疇溫室氣體盤查 (ISO 14064-1)</h2>
+            <div class="card p-4">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>數據來源</th><th>範疇歸類</th><th>係數標準</th><th>總計排放</th><th>可信度等級</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>自有交通運輸</td><td><span class="badge-scope bg-danger text-white">範疇 1</span></td><td>汽油焚燒</td><td>12.4 tCO2e</td><td>High</td>
+                        </tr>
+                        <tr>
+                            <td>公設能源消耗</td><td><span class="badge-scope bg-primary text-white">範疇 2</span></td><td>電力排碳係數</td><td>45.8 tCO2e</td><td>High</td>
+                        </tr>
+                        <tr>
+                            <td>居民消費採購</td><td><span class="badge-scope bg-secondary text-white">範疇 3</span></td><td>LCA 生命周期分析</td><td>88.2 tCO2e</td><td>Medium</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="assets" class="content-section">
+            <h2 class="fw-bold mb-4">碳點數資產與透明帳本</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card p-4 bg-primary text-white">
+                        <h5>當前流通總量</h5>
+                        <h1 class="display-5 fw-bold mt-3">15.2M <small style="font-size: 0.4em;">pt</small></h1>
+                        <hr>
+                        <p class="small mb-0">資產擔保：企業 CSR 購買預算</p>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-4">
+                        <h5>系統交易流水紀錄</h5>
+                        <div class="overflow-auto" style="max-height: 200px;">
+                            <div class="p-2 border-bottom d-flex justify-content-between"><span>TXID: 0x82f...d92</span><span class="text-success">+50 pt</span></div>
+                            <div class="p-2 border-bottom d-flex justify-content-between"><span>TXID: 0x41a...b21</span><span class="text-danger">-1,200 pt</span></div>
+                            <div class="p-2 border-bottom d-flex justify-content-between"><span>TXID: 0x99e...f02</span><span class="text-success">+15 pt</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ai-engine" class="content-section">
+            <h2 class="fw-bold mb-4">AI 減碳決策引擎</h2>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card p-4 h-100">
+                        <h5>邊際減碳成本 (MACC) 分析</h5>
+                        <canvas id="costChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-4 h-100">
+                        <h5>AI 情境模擬器 (Scenario Simulator)</h5>
+                        <div class="mt-3">
+                            <label class="form-label small">能源節約比例 (%)</label>
+                            <input type="range" class="form-range" value="40">
+                            <label class="form-label small">低碳飲食推廣深度 (%)</label>
+                            <input type="range" class="form-range" value="65">
+                            <div class="mt-4 p-3 bg-light rounded text-center">
+                                <h6 class="text-muted">預估年度減碳增量</h6>
+                                <h3 class="text-success fw-bold">+24.5%</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="settings" class="content-section">
+            <h2 class="fw-bold mb-4">系統配置與合規設定</h2>
+            <div class="card p-4">
+                <div class="mb-4">
+                    <h6 class="fw-bold">數據採集頻率</h6>
+                    <select class="form-select w-50"><option>每 5 分鐘 (Real-time)</option><option>每日 (Daily)</option></select>
+                </div>
+                <div class="mb-4">
+                    <h6 class="fw-bold">盤查標準選用</h6>
+                    <div class="form-check"><input class="form-check-input" type="radio" checked><label class="form-check-label">ISO 14064-1:2018</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio"><label class="form-check-label">GHG Protocol</label></div>
+                </div>
+                <button class="btn btn-success px-4">儲存系統參數</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        function showSection(id, btn) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            btn.classList.add('active');
+            initCharts();
+        }
+
+        function initCharts() {
+            // 銷毀舊圖表防止重複渲染
+            ['dashboardChart', 'radarChart', 'costChart'].forEach(id => {
+                const chart = Chart.getChart(document.getElementById(id));
+                if (chart) chart.destroy();
+            });
+
+            // 趨勢圖
+            new Chart(document.getElementById('dashboardChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2'],
+                    datasets: [
+                        { label: '目標', data: [100, 90, 80, 70, 60, 50], borderColor: '#ccc', borderDash: [5,5], fill: false },
+                        { label: '實際', data: [100, 95, 82, 75, 62, 58], borderColor: '#2dcc70', tension: 0.3, fill: true, backgroundColor: 'rgba(45, 204, 112, 0.1)' }
+                    ]
+                }
+            });
+
+            // 雷達圖
+            new Chart(document.getElementById('radarChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['電力', '交通', '水資源', '廢棄物', '飲食', '採購'],
+                    datasets: [{ label: '當前表現', data: [80, 70, 90, 60, 85, 50], backgroundColor: 'rgba(45, 204, 112, 0.2)', borderColor: '#2dcc70' }]
+                }
+            });
+
+            // 成本圖
+            new Chart(document.getElementById('costChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['LED', '素食', '回收', '太陽能'],
+                    datasets: [{ label: '減碳貢獻度', data: [15, 25, 10, 40], backgroundColor: '#1b4332' }]
+                }
+            });
+        }
+
+        window.onload = initCharts;
+    </script>
+</body>
+</html>
